@@ -145,7 +145,7 @@ export default function Home() {
             <p className="text-slate-400 mt-1 text-sm">Exact capacity openings on Metal. Full nodes the wallet hides are visible here.</p>
           </div>
           <div className="text-right text-sm text-slate-400">
-            <div>{readyNow.length + upcomingOnly.length} shown</div>
+            <div>{filtered.length} shown</div>
             <div className="text-xs">{validators.length} total</div>
           </div>
         </div>
@@ -175,15 +175,23 @@ export default function Home() {
                 className="w-full accent-amber-500"
               />
             </div>
-            <div>
-              <div className="text-xs text-slate-400 mb-1">Min capacity (METAL)</div>
-              <input
-                type="number"
-                placeholder="e.g. 100000"
-                value={minCapacity || ''}
-                onChange={(e) => setMinCapacity(Number(e.target.value) || 0)}
-                className="bg-slate-900/80 border border-slate-700 rounded-lg px-3 py-1.5 text-sm w-36"
-              />
+            <div className="flex items-end gap-2">
+              <div>
+                <div className="text-xs text-slate-400 mb-1">Min capacity (METAL)</div>
+                <input
+                  type="number"
+                  placeholder="e.g. 100000"
+                  value={minCapacity || ''}
+                  onChange={(e) => setMinCapacity(Number(e.target.value) || 0)}
+                  className="bg-slate-900/80 border border-slate-700 rounded-lg px-3 py-1.5 text-sm w-36"
+                />
+              </div>
+              <button
+                onClick={() => setMinCapacity(minCapacity)}
+                className="px-3 py-1.5 text-sm rounded-lg bg-amber-700/70 hover:bg-amber-700 text-amber-100"
+              >
+                Apply
+              </button>
             </div>
           </div>
         </div>
@@ -269,6 +277,11 @@ export default function Home() {
                     <div className="md:col-span-4 min-w-0">
                       <div className="flex items-center gap-2">
                         <span className="font-medium text-slate-300">{v.name || v.shortID}</span>
+                        {v.name && (
+                          <button onClick={() => copy(v.nodeID)} className="text-xs text-slate-500 hover:text-slate-300">
+                            {v.shortID}…
+                          </button>
+                        )}
                       </div>
                       <div className="text-xs text-slate-500 mt-0.5">
                         {v.delegators} delegators · {v.fee.toFixed(2)}% fee
