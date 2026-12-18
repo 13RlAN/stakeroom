@@ -145,7 +145,7 @@ export default function Home() {
             <p className="text-slate-400 mt-1 text-sm">Exact capacity openings on Metal. Full nodes the wallet hides are visible here.</p>
           </div>
           <div className="text-right text-sm text-slate-400">
-            <div>{filtered.length} shown</div>
+            <div>{readyNow.length + upcomingOnly.length} shown</div>
             <div className="text-xs">{validators.length} total</div>
           </div>
         </div>
