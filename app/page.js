@@ -1,4 +1,3 @@
-
 'use client'
 
 import { useEffect, useState } from 'react'
@@ -146,7 +145,7 @@ export default function Home() {
             <p className="text-slate-400 mt-1 text-sm">Exact capacity openings on Metal. Full nodes the wallet hides are visible here.</p>
           </div>
           <div className="text-right text-sm text-slate-400">
-            <div>{filtered.length} shown</div>
+            <div>{readyNow.length + upcomingOnly.length} shown</div>
             <div className="text-xs">{validators.length} total</div>
           </div>
         </div>
@@ -270,11 +269,6 @@ export default function Home() {
                     <div className="md:col-span-4 min-w-0">
                       <div className="flex items-center gap-2">
                         <span className="font-medium text-slate-300">{v.name || v.shortID}</span>
-                        {v.name && (
-                          <button onClick={() => copy(v.nodeID)} className="text-xs text-slate-500 hover:text-slate-300">
-                            {v.shortID}…
-                          </button>
-                        )}
                       </div>
                       <div className="text-xs text-slate-500 mt-0.5">
                         {v.delegators} delegators · {v.fee.toFixed(2)}% fee
