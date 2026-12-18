@@ -3,18 +3,25 @@
 import { useEffect, useState } from 'react'
 
 const NAMES = {
-  'NodeID-EYtzV7isnGLoE5AZzkBtFG1JYYRFWTSEN': 'METAL FORGE',
+  'NodeID-EYtzV7isnGLoE5AZzkBtFG1jYyrFWtseN': 'METAL FORGE',
   'NodeID-3prRdPGzZLLeqr8nEgmYTbUchffbjKRTq': 'ForgeX',
   'NodeID-2LMioFM7M8b3izaeKnQP3o3CGJbvWYyj9': 'ForgeX',
-  'NodeID-Jm5xBRdJ': 'TENG FORGE',
-  // more can be added as we scrape the official explorer
+  'NodeID-Jm5xBRdJZmBHjCMdks2wJ4rRxNJwchdvG': 'TENG FORGE',
+  'NodeID-425j7Fj4EUJXMP8pNQA56xrBP8riiTuAh': 'LATAM METAL NODE',
+  'NodeID-9pRe2eaWhPmq7MskztLqsqA': 'Metal.Solar.West',
+  'NodeID-As9kSSNM1vSx4VPku7A2rK2': 'TotalProton',
+  'NodeID-eLiuwZsfPBud7FKK6zDfwDwU7Utwn3tH': 'ChainInfra',
+  'NodeID-Dvcuhx3W8uGyGRREAoPAzeK5V1kkuaLYU': 'METAL v1',
 }
 
 export default function Home() {
   const [validators, setValidators] = useState([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
-  const [filter, setFilter] = useState('all')
+  const [maxFee, setMaxFee] = useState(10)
+  const [minCapacity, setMinCapacity] = useState(0)
+  const [sortKey, setSortKey] = useState('fee')
+  const [sortDir, setSortDir] = useState('asc')
 
   useEffect(() => {
     async function load() {
@@ -61,7 +68,7 @@ export default function Home() {
             daysLeft,
             connected: v.connected
           }
-        }).sort((a, b) => (a.name ? -1 : 1) || a.fee - b.fee)
+        })
         setValidators(list)
       } catch (e) {
         console.error(e)
@@ -72,26 +79,57 @@ export default function Home() {
     load()
   }, [])
 
-  const filtered = validators.filter(v => {
+  const toggleSort = (key) => {
+    if (sortKey === key) setSortDir(sortDir === 'asc' ? 'desc' : 'asc')
+    else { setSortKey(key); setSortDir('asc') }
+  }
+
+  const baseFiltered = validators.filter(v => {
     const q = search.toLowerCase()
-    const matches = v.nodeID.toLowerCase().includes(q) ||
-                    v.shortID.toLowerCase().includes(q) ||
-                    (v.name && v.name.toLowerCase().includes(q))
-    if (filter === 'open') return matches && v.currentOpen > 1000
-    if (filter === 'ending') return matches && v.daysLeft < 14
-    if (filter === 'named') return matches && v.name
-    return matches
+    const matchesSearch = v.nodeID.toLowerCase().includes(q) ||
+                          v.shortID.toLowerCase().includes(q) ||
+                          (v.name && v.name.toLowerCase().includes(q))
+    const meetsFee = v.fee <= maxFee
+    return matchesSearch && meetsFee
   })
+
+  const readyNow = baseFiltered
+    .filter(v => v.currentOpen >= minCapacity)
+    .sort((a, b) => {
+      let av = a[sortKey] ?? 0
+      let bv = b[sortKey] ?? 0
+      if (sortKey === 'name') {
+        av = a.name || a.shortID
+        bv = b.name || b.shortID
+      }
+      if (av < bv) return sortDir === 'asc' ? -1 : 1
+      if (av > bv) return sortDir === 'asc' ? 1 : -1
+      return 0
+    })
+
+  const upcomingOnly = baseFiltered
+    .filter(v => v.currentOpen < minCapacity && (v.currentOpen + (v.nextAmount || 0)) >= minCapacity)
+    .sort((a, b) => a.daysLeft - b.daysLeft)
 
   const formatMetal = (n) => n.toLocaleString(undefined, { maximumFractionDigits: 0 })
   const formatTime = (days) => {
-    if (days < 0.1) return 'ending soon'
+    if (days < 0.1) return 'soon'
     const d = Math.floor(days)
     const h = Math.floor((days - d) * 24)
     return d > 0 ? `${d}d ${h}h` : `${h}h`
   }
 
   const copy = (text) => navigator.clipboard.writeText(text)
+
+  const SortHeader = ({ k, label, align = 'left' }) => (
+    <button
+      onClick={() => toggleSort(k)}
+      className={`text-xs text-slate-400 hover:text-slate-200 flex items-center gap-1 ${align === 'right' ? 'justify-end w-full' : ''}`}
+    >
+      {label}
+      {sortKey === k && <span>{sortDir === 'asc' ? '↑' : '↓'}</span>}
+    </button>
+  )
 
   return (
     <div className="relative min-h-screen">
@@ -100,114 +138,237 @@ export default function Home() {
         backgroundSize: 'cover',
         backgroundPosition: 'center'
       }} />
-      <div className="relative">
-        <div className="mb-8 flex items-start justify-between">
+      <div className="relative max-w-6xl mx-auto px-4">
+        <div className="mb-6 flex items-start justify-between">
           <div>
             <h2 className="text-3xl font-semibold tracking-tight">StakeRoom</h2>
-            <p className="text-slate-400 mt-1">Exact capacity openings on Metal. Full nodes the wallet hides are visible here.</p>
+            <p className="text-slate-400 mt-1 text-sm">Exact capacity openings on Metal. Full nodes the wallet hides are visible here.</p>
           </div>
           <div className="text-right text-sm text-slate-400">
-            <div>{validators.length} validators</div>
-            <div>{validators.filter(v => v.currentOpen > 1000).length} with space</div>
+            <div>{filtered.length} shown</div>
+            <div className="text-xs">{validators.length} total</div>
           </div>
         </div>
 
-        <div className="flex flex-col sm:flex-row gap-3 mb-6">
+        <div className="mb-6 space-y-4">
           <input
             type="text"
             placeholder="Search by name or node..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="bg-slate-900/80 border border-slate-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-amber-600/50 flex-1 backdrop-blur"
+            className="bg-slate-900/80 border border-slate-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-amber-600/50 w-full max-w-md"
           />
-          <div className="flex gap-2 text-sm">
-            {[
-              { id: 'all', label: 'All' },
-              { id: 'open', label: 'Has space' },
-              { id: 'ending', label: 'Ending soon' },
-              { id: 'named', label: 'Named' }
-            ].map(f => (
-              <button
-                key={f.id}
-                onClick={() => setFilter(f.id)}
-                className={`px-3 py-2 rounded-lg border transition ${filter === f.id ? 'bg-amber-900/40 border-amber-700/60 text-amber-100' : 'border-slate-800 text-slate-400 hover:border-slate-700'}`}
-              >
-                {f.label}
-              </button>
-            ))}
+
+          <div className="flex flex-col sm:flex-row gap-6 items-start sm:items-center text-sm">
+            <div className="flex-1 max-w-xs">
+              <div className="flex justify-between text-xs text-slate-400 mb-1">
+                <span>Max fee</span>
+                <span>{maxFee.toFixed(1)}%</span>
+              </div>
+              <input
+                type="range"
+                min="2"
+                max="20"
+                step="0.5"
+                value={maxFee}
+                onChange={(e) => setMaxFee(Number(e.target.value))}
+                className="w-full accent-amber-500"
+              />
+            </div>
+            <div>
+              <div className="text-xs text-slate-400 mb-1">Min capacity (METAL)</div>
+              <input
+                type="number"
+                placeholder="e.g. 100000"
+                value={minCapacity || ''}
+                onChange={(e) => setMinCapacity(Number(e.target.value) || 0)}
+                className="bg-slate-900/80 border border-slate-700 rounded-lg px-3 py-1.5 text-sm w-36"
+              />
+            </div>
           </div>
+        </div>
+
+        <div className="hidden md:grid grid-cols-12 gap-4 px-5 py-2 text-xs border-b border-slate-800 mb-2">
+          <div className="col-span-4"><SortHeader k="name" label="Node" /></div>
+          <div className="col-span-1 text-right"><SortHeader k="fee" label="Fee" align="right" /></div>
+          <div className="col-span-2 text-right"><SortHeader k="currentOpen" label="Open now" align="right" /></div>
+          <div className="col-span-3"><SortHeader k="daysLeft" label="Upcoming" /></div>
+          <div className="col-span-2"><SortHeader k="progress" label="Progress" /></div>
         </div>
 
         {loading ? (
           <div className="text-slate-400">Loading live validators…</div>
         ) : (
-          <div className="space-y-2.5">
-            {filtered.map((v) => (
+          <div className="space-y-2">
+            {readyNow.map((v) => (
               <div
                 key={v.nodeID}
-                className="bg-slate-900/80 border border-slate-700/80 rounded-2xl px-5 py-4 flex flex-col sm:flex-row sm:items-center gap-4 hover:border-slate-600 hover:bg-slate-900 transition shadow-lg shadow-black/40 hover:shadow-xl hover:shadow-black/50"
+                className="bg-slate-900/80 border border-slate-700/80 rounded-2xl px-5 py-3.5 md:grid md:grid-cols-12 md:items-center gap-4 hover:border-slate-600 transition shadow-lg shadow-black/30"
               >
-                <div className="flex-1 min-w-0">
+                <div className="md:col-span-4 min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="font-medium text-lg">{v.name || v.shortID}</span>
+                    <span className="font-medium">{v.name || v.shortID}</span>
                     {v.name && (
-                      <button onClick={() => copy(v.nodeID)} className="text-xs text-slate-500 hover:text-slate-300" title="Copy full NodeID">
+                      <button onClick={() => copy(v.nodeID)} className="text-xs text-slate-500 hover:text-slate-300">
                         {v.shortID}…
                       </button>
                     )}
                   </div>
-                  <div className="text-xs text-slate-500 mt-1">
-                    {v.delegators} delegators · {v.fee.toFixed(2)}% fee · {v.uptime.toFixed(2)}% uptime
+                  <div className="text-xs text-slate-500 mt-0.5">
+                    {v.delegators} delegators · {v.uptime.toFixed(1)}% uptime
+                  </div>
+                </div>
+                <div className="md:col-span-1 text-right text-sm">{v.fee.toFixed(2)}%</div>
+                <div className="md:col-span-2 text-right text-sm">
+                  {v.currentOpen > 500 ? (
+                    <span className="text-emerald-400 font-medium">{formatMetal(v.currentOpen)}</span>
+                  ) : (
+                    <span className="text-slate-500">0</span>
+                  )}
+                </div>
+                <div className="md:col-span-3 text-sm">
+                  {v.nextAmount > 0 ? (
+                    <>
+                      <div className="text-amber-300 font-medium">Upcoming {formatMetal(v.nextAmount)} METAL</div>
+                      <div className="text-xs text-slate-400">{formatTime(v.daysLeft)}</div>
+                    </>
+                  ) : (
+                    <div className="text-slate-500 text-xs">—</div>
+                  )}
+                </div>
+                <div className="md:col-span-2">
+                  <div className="h-2 bg-slate-800 rounded-full overflow-hidden">
+                    <div
+                      className="h-full rounded-full"
+                      style={{
+                        width: `${Math.min(100, v.progress || 0)}%`,
+                        background: (v.progress || 0) > 75
+                          ? 'linear-gradient(90deg, #f59e0b, #ef4444)'
+                          : (v.progress || 0) > 40
+                          ? 'linear-gradient(90deg, #fbbf24, #f59e0b)'
+                          : 'linear-gradient(90deg, #34d399, #10b981)',
+                        boxShadow: 'inset 0 1px 1px rgba(255,255,255,0.2)'
+                      }}
+                    />
+                  </div>
+                  <div className="text-[10px] text-slate-500 mt-0.5 text-right">{(v.progress || 0).toFixed(0)}%</div>
+                </div>
+              </div>
+            ))}
+
+            {upcomingOnly.length > 0 && (
+              <>
+                <div className="pt-6 pb-2 text-sm text-amber-300/80 font-medium border-t border-slate-800 mt-4">
+                  Upcoming capacity (not available yet)
+                </div>
+                {upcomingOnly.map((v) => (
+                  <div
+                    key={v.nodeID}
+                    className="bg-slate-900/50 border border-slate-800 rounded-2xl px-5 py-3.5 md:grid md:grid-cols-12 md:items-center gap-4 opacity-90"
+                  >
+                    <div className="md:col-span-4 min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="font-medium text-slate-300">{v.name || v.shortID}</span>
+                        {v.name && (
+                          <button onClick={() => copy(v.nodeID)} className="text-xs text-slate-500 hover:text-slate-300">
+                            {v.shortID}…
+                          </button>
+                        )}
+                      </div>
+                      <div className="text-xs text-slate-500 mt-0.5">
+                        {v.delegators} delegators · {v.fee.toFixed(2)}% fee
+                      </div>
+                    </div>
+                    <div className="md:col-span-1 text-right text-sm text-slate-400">{v.fee.toFixed(2)}%</div>
+                    <div className="md:col-span-2 text-right text-sm text-slate-500">
+                      {formatMetal(v.currentOpen)} now
+                    </div>
+                    <div className="md:col-span-3 text-sm">
+                      <div className="text-amber-300 font-medium">Upcoming {formatMetal(v.nextAmount)} METAL</div>
+                      <div className="text-xs text-slate-400">{formatTime(v.daysLeft)}</div>
+                    </div>
+                    <div className="md:col-span-2">
+                      <div className="h-2 bg-slate-800 rounded-full overflow-hidden">
+                        <div
+                          className="h-full rounded-full"
+                          style={{
+                            width: `${Math.min(100, v.progress || 0)}%`,
+                            background: (v.progress || 0) > 75
+                              ? 'linear-gradient(90deg, #f59e0b, #ef4444)'
+                              : 'linear-gradient(90deg, #fbbf24, #f59e0b)',
+                            boxShadow: 'inset 0 1px 1px rgba(255,255,255,0.2)'
+                          }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </>
+            )}
+          </div>
+                <div className="md:col-span-4 min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="font-medium">{v.name || v.shortID}</span>
+                    {v.name && (
+                      <button onClick={() => copy(v.nodeID)} className="text-xs text-slate-500 hover:text-slate-300">
+                        {v.shortID}…
+                      </button>
+                    )}
+                  </div>
+                  <div className="text-xs text-slate-500 mt-0.5">
+                    {v.delegators} delegators · {v.uptime.toFixed(1)}% uptime
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-x-8 gap-y-2 text-sm">
-                  <div className="w-28">
-                    <div className="text-slate-400 text-xs mb-1">Progress</div>
-                    <div className="h-2.5 bg-slate-800 rounded-full overflow-hidden shadow-inner">
-                      <div
-                        className="h-full rounded-full"
-                        style={{
-                          width: `${Math.min(100, v.progress || 0)}%`,
-                          background: (v.progress || 0) > 80
-                            ? 'linear-gradient(90deg, #f59e0b, #ef4444)'
-                            : (v.progress || 0) > 40
-                            ? 'linear-gradient(90deg, #fbbf24, #f59e0b)'
-                            : 'linear-gradient(90deg, #34d399, #10b981)',
-                          boxShadow: 'inset 0 1px 2px rgba(255,255,255,0.25), 0 1px 3px rgba(0,0,0,0.4)'
-                        }}
-                      />
-                    </div>
-                    <div className="text-[10px] text-slate-500 mt-0.5">{(v.progress || 0).toFixed(0)}%</div>
+                <div className="md:col-span-1 text-right text-sm">
+                  <div className="md:hidden text-xs text-slate-400">Fee</div>
+                  {v.fee.toFixed(2)}%
+                </div>
+
+                <div className="md:col-span-2 text-right text-sm">
+                  <div className="md:hidden text-xs text-slate-400">Open now</div>
+                  {v.currentOpen > 500 ? (
+                    <span className="text-emerald-400 font-medium">{formatMetal(v.currentOpen)}</span>
+                  ) : (
+                    <span className="text-slate-500">0</span>
+                  )}
+                </div>
+
+                <div className="md:col-span-3 text-sm">
+                  {v.nextAmount > 0 ? (
+                    <>
+                      <div className="text-amber-300 font-medium">{formatMetal(v.nextAmount)} METAL</div>
+                      <div className="text-xs text-slate-400">Available in {formatTime(v.daysLeft)}</div>
+                    </>
+                  ) : (
+                    <div className="text-slate-500 text-xs">—</div>
+                  )}
+                </div>
+
+                <div className="md:col-span-2">
+                  <div className="h-2 bg-slate-800 rounded-full overflow-hidden">
+                    <div
+                      className="h-full rounded-full"
+                      style={{
+                        width: `${Math.min(100, v.progress || 0)}%`,
+                        background: (v.progress || 0) > 75
+                          ? 'linear-gradient(90deg, #f59e0b, #ef4444)'
+                          : (v.progress || 0) > 40
+                          ? 'linear-gradient(90deg, #fbbf24, #f59e0b)'
+                          : 'linear-gradient(90deg, #34d399, #10b981)',
+                        boxShadow: 'inset 0 1px 1px rgba(255,255,255,0.2)'
+                      }}
+                    />
                   </div>
-                  <div>
-                    <div className="text-slate-400 text-xs">Open now</div>
-                    {v.currentOpen > 1000 ? (
-                      <div className="text-emerald-400 font-medium">{formatMetal(v.currentOpen)} METAL</div>
-                    ) : (
-                      <div className="text-slate-500">0 open</div>
-                    )}
-                  </div>
-                  <div>
-                    <div className="text-slate-400 text-xs">Next opening</div>
-                    {v.nextAmount > 0 ? (
-                      <div className="text-amber-300">{formatMetal(v.nextAmount)} in {formatTime(v.daysLeft)}</div>
-                    ) : (
-                      <div className="text-slate-500">—</div>
-                    )}
-                  </div>
-                  <div className="text-right">
-                    <div className="text-slate-400 text-xs">Ends</div>
-                    <div className="text-slate-300">{formatTime(v.daysLeft)}</div>
-                  </div>
+                  <div className="text-[10px] text-slate-500 mt-0.5 text-right">{(v.progress || 0).toFixed(0)}%</div>
                 </div>
               </div>
             ))}
           </div>
         )}
 
-        <p className="text-xs text-slate-500 mt-10">
-          Live P-Chain data · Names from official Metal Explorer · Capacity approximate
+        <p className="text-xs text-slate-500 mt-8">
+          Live P-Chain data · Filter by fee and capacity · Capacity approximate
         </p>
       </div>
     </div>
