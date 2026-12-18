@@ -213,17 +213,24 @@ export default function Home() {
                 key={v.nodeID}
                 className="bg-slate-900/80 border border-slate-700/80 rounded-2xl px-5 py-3.5 md:grid md:grid-cols-12 md:items-center gap-4 hover:border-slate-600 transition shadow-lg shadow-black/30"
               >
-                <div className="md:col-span-4 min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className="font-medium">{v.name || v.shortID}</span>
-                    {v.name && (
-                      <button onClick={() => copy(v.nodeID)} className="text-xs text-slate-500 hover:text-slate-300">
-                        {v.shortID}…
-                      </button>
-                    )}
+                <div className="md:col-span-4 min-w-0 flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center shrink-0">
+                    <svg className="w-5 h-5 text-slate-500" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                    </svg>
                   </div>
-                  <div className="text-xs text-slate-500 mt-0.5">
-                    {v.delegators} delegators · {v.uptime.toFixed(1)}% uptime
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="font-medium">{v.name || v.shortID}</span>
+                      {v.name && (
+                        <button onClick={() => copy(v.nodeID)} className="text-xs text-slate-500 hover:text-slate-300">
+                          {v.shortID}…
+                        </button>
+                      )}
+                    </div>
+                    <div className="text-xs text-slate-500 mt-0.5">
+                      {v.delegators} delegators · {v.uptime.toFixed(1)}% uptime
+                    </div>
                   </div>
                 </div>
                 <div className="md:col-span-1 text-right text-sm">{v.fee.toFixed(2)}%</div>
@@ -274,17 +281,19 @@ export default function Home() {
                     key={v.nodeID}
                     className="bg-slate-900/50 border border-slate-800 rounded-2xl px-5 py-3.5 md:grid md:grid-cols-12 md:items-center gap-4 opacity-90"
                   >
-                    <div className="md:col-span-4 min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="font-medium text-slate-300">{v.name || v.shortID}</span>
-                        {v.name && (
-                          <button onClick={() => copy(v.nodeID)} className="text-xs text-slate-500 hover:text-slate-300">
-                            {v.shortID}…
-                          </button>
-                        )}
+                    <div className="md:col-span-4 min-w-0 flex items-center gap-3">
+                      <div className="w-9 h-9 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center shrink-0">
+                        <svg className="w-5 h-5 text-slate-500" fill="currentColor" viewBox="0 0 24 24">
+                          <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                        </svg>
                       </div>
-                      <div className="text-xs text-slate-500 mt-0.5">
-                        {v.delegators} delegators · {v.fee.toFixed(2)}% fee
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="font-medium text-slate-300">{v.name || v.shortID}</span>
+                        </div>
+                        <div className="text-xs text-slate-500 mt-0.5">
+                          {v.delegators} delegators · {v.fee.toFixed(2)}% fee
+                        </div>
                       </div>
                     </div>
                     <div className="md:col-span-1 text-right text-sm text-slate-400">{v.fee.toFixed(2)}%</div>
