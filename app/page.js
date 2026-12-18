@@ -306,65 +306,6 @@ export default function Home() {
               </>
             )}
           </div>
-                <div className="md:col-span-4 min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className="font-medium">{v.name || v.shortID}</span>
-                    {v.name && (
-                      <button onClick={() => copy(v.nodeID)} className="text-xs text-slate-500 hover:text-slate-300">
-                        {v.shortID}…
-                      </button>
-                    )}
-                  </div>
-                  <div className="text-xs text-slate-500 mt-0.5">
-                    {v.delegators} delegators · {v.uptime.toFixed(1)}% uptime
-                  </div>
-                </div>
-
-                <div className="md:col-span-1 text-right text-sm">
-                  <div className="md:hidden text-xs text-slate-400">Fee</div>
-                  {v.fee.toFixed(2)}%
-                </div>
-
-                <div className="md:col-span-2 text-right text-sm">
-                  <div className="md:hidden text-xs text-slate-400">Open now</div>
-                  {v.currentOpen > 500 ? (
-                    <span className="text-emerald-400 font-medium">{formatMetal(v.currentOpen)}</span>
-                  ) : (
-                    <span className="text-slate-500">0</span>
-                  )}
-                </div>
-
-                <div className="md:col-span-3 text-sm">
-                  {v.nextAmount > 0 ? (
-                    <>
-                      <div className="text-amber-300 font-medium">{formatMetal(v.nextAmount)} METAL</div>
-                      <div className="text-xs text-slate-400">Available in {formatTime(v.daysLeft)}</div>
-                    </>
-                  ) : (
-                    <div className="text-slate-500 text-xs">—</div>
-                  )}
-                </div>
-
-                <div className="md:col-span-2">
-                  <div className="h-2 bg-slate-800 rounded-full overflow-hidden">
-                    <div
-                      className="h-full rounded-full"
-                      style={{
-                        width: `${Math.min(100, v.progress || 0)}%`,
-                        background: (v.progress || 0) > 75
-                          ? 'linear-gradient(90deg, #f59e0b, #ef4444)'
-                          : (v.progress || 0) > 40
-                          ? 'linear-gradient(90deg, #fbbf24, #f59e0b)'
-                          : 'linear-gradient(90deg, #34d399, #10b981)',
-                        boxShadow: 'inset 0 1px 1px rgba(255,255,255,0.2)'
-                      }}
-                    />
-                  </div>
-                  <div className="text-[10px] text-slate-500 mt-0.5 text-right">{(v.progress || 0).toFixed(0)}%</div>
-                </div>
-              </div>
-            ))}
-          </div>
         )}
 
         <p className="text-xs text-slate-500 mt-8">
