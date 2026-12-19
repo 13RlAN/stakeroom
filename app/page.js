@@ -220,7 +220,7 @@ export default function Home() {
           </div>
         </div>
 
-        <div className="hidden lg:grid grid-cols-14 gap-2 px-5 py-2 text-xs border-b border-slate-800 mb-2">
+        <div className="grid grid-cols-14 gap-2 px-4 py-2 text-xs border-b border-slate-800 mb-2 min-w-[1100px]">
           <div className="col-span-3"><SortHeader k="name" label="Node" /></div>
           <div className="col-span-1 text-right"><SortHeader k="fee" label="Fee" align="right" /></div>
           <div className="col-span-2 text-right"><SortHeader k="currentOpen" label="Open now" align="right" /></div>
@@ -278,7 +278,7 @@ export default function Home() {
                   )}
                 </div>
                 <div className="md:col-span-2 flex flex-col items-center">
-                  <div className="relative w-20 h-12">
+                  <div className="relative w-24 h-14">
                     <svg viewBox="0 0 36 20" className="w-full h-full">
                       <path d="M2 18 A16 16 0 0 1 34 18" fill="none" stroke="#1e293b" strokeWidth="3.5" strokeLinecap="round" />
                       <path
@@ -304,7 +304,7 @@ export default function Home() {
                   <div className="text-[10px] text-orange-400/80">Opening Heat</div>
                 </div>
                 <div className="md:col-span-2 flex flex-col items-center">
-                  <div className="relative w-20 h-12">
+                  <div className="relative w-24 h-14">
                     <svg viewBox="0 0 36 20" className="w-full h-full">
                       <path d="M2 18 A16 16 0 0 1 34 18" fill="none" stroke="#1e293b" strokeWidth="3.5" strokeLinecap="round" />
                       <path
