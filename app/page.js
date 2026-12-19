@@ -37,13 +37,12 @@ export default function Home() {
           })
         })
         const data = await res.json()
-        const list = (data.result?.validators || []).map(v => {
+        const list = await Promise.all((data.result?.validators || []).map(async (v) => {
           const owned = Number(v.weight) / 1e9
           const delegated = Number(v.delegatorWeight || 0) / 1e9
           const total = owned + delegated
           const max = 3000000
           const currentOpen = Math.max(0, max - total)
-          const avgDelegator = delegated / Math.max(1, Number(v.delegatorCount || 1))
           const end = Number(v.endTime)
           const start = Number(v.startTime)
           const now = Date.now() / 1000
@@ -52,6 +51,30 @@ export default function Home() {
           const progress = (elapsed / totalDuration) * 100
           const daysLeft = Math.max(0, (end * 1000 - Date.now()) / 86400000)
           const name = NAMES[v.nodeID] || null
+          const rewardVelocity = Math.min(100, (total / max) * (1 - Number(v.delegationFee) / 100) * 120)
+
+          let weekAmount = 0
+          try {
+            const detailRes = await fetch('https://api.metalblockchain.org/ext/bc/P', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                jsonrpc: '2.0',
+                id: 1,
+                method: 'platform.getCurrentValidators',
+                params: { nodeIDs: [v.nodeID] }
+              })
+            })
+            const detail = await detailRes.json()
+            const dels = detail.result?.validators?.[0]?.delegators || []
+            const weekFromNow = now + 7 * 86400
+            weekAmount = dels
+              .filter(d => Number(d.endTime) <= weekFromNow && Number(d.endTime) > now)
+              .reduce((sum, d) => sum + Number(d.weight || 0) / 1e9, 0)
+          } catch (err) {
+            console.error('detail fetch failed', err)
+          }
+
           return {
             nodeID: v.nodeID,
             shortID: v.nodeID.replace('NodeID-', '').slice(0, 10),
@@ -64,11 +87,12 @@ export default function Home() {
             end,
             progress,
             currentOpen,
-            nextAmount: avgDelegator > 50 ? avgDelegator : 0,
+            nextAmount: weekAmount,
             daysLeft,
+            rewardVelocity,
             connected: v.connected
           }
-        })
+        }))
         setValidators(list)
       } catch (e) {
         console.error(e)
@@ -201,7 +225,7 @@ export default function Home() {
           <div className="col-span-1 text-right"><SortHeader k="fee" label="Fee" align="right" /></div>
           <div className="col-span-2 text-right"><SortHeader k="currentOpen" label="Open now" align="right" /></div>
           <div className="col-span-3"><SortHeader k="daysLeft" label="Upcoming" /></div>
-          <div className="col-span-2"><SortHeader k="progress" label="Room" /></div>
+          <div className="col-span-2"><SortHeader k="rewardVelocity" label="Velocity" /></div>
         </div>
 
         {loading ? (
@@ -245,45 +269,38 @@ export default function Home() {
                 <div className="md:col-span-3 text-sm">
                   {v.nextAmount > 0 ? (
                     <>
-                      <div className="text-amber-300 font-medium">Upcoming {formatMetal(v.nextAmount)} METAL</div>
-                      <div className="text-xs text-slate-400">{formatTime(v.daysLeft)}</div>
+                      <div className="text-amber-300 font-medium">Upcoming this week {formatMetal(v.nextAmount)} METAL</div>
+                      <div className="text-xs text-slate-400">Next 7 days</div>
                     </>
                   ) : (
-                    <div className="text-slate-500 text-xs">—</div>
+                    <div className="text-slate-500 text-xs">None this week</div>
                   )}
                 </div>
                 <div className="md:col-span-2 flex flex-col items-center">
                   <div className="relative w-16 h-10">
                     <svg viewBox="0 0 36 20" className="w-full h-full">
+                      <path d="M2 18 A16 16 0 0 1 34 18" fill="none" stroke="#1e293b" strokeWidth="3" strokeLinecap="round" />
                       <path
                         d="M2 18 A16 16 0 0 1 34 18"
                         fill="none"
-                        stroke="#1e293b"
+                        stroke="url(#velGrad)"
                         strokeWidth="3"
                         strokeLinecap="round"
-                      />
-                      <path
-                        d="M2 18 A16 16 0 0 1 34 18"
-                        fill="none"
-                        stroke="url(#roomGrad)"
-                        strokeWidth="3"
-                        strokeLinecap="round"
-                        strokeDasharray={`${Math.min(100, ((3000000 - v.currentOpen) / 3000000) * 50)} 50`}
+                        strokeDasharray={`${Math.min(50, (v.rewardVelocity || 0) / 2)} 50`}
                       />
                       <defs>
-                        <linearGradient id="roomGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <linearGradient id="velGrad" x1="0%" y1="0%" x2="100%" y2="0%">
                           <stop offset="0%" stopColor="#f59e0b" />
-                          <stop offset="100%" stopColor="#10b981" />
+                          <stop offset="60%" stopColor="#ef4444" />
+                          <stop offset="100%" stopColor="#f97316" />
                         </linearGradient>
                       </defs>
                     </svg>
                     <div className="absolute inset-0 flex items-end justify-center pb-0.5">
-                      <span className="text-xs font-medium text-slate-200">
-                        {Math.round(((3000000 - v.currentOpen) / 3000000) * 100)}%
-                      </span>
+                      <span className="text-xs font-medium text-orange-300">{Math.round(v.rewardVelocity || 0)}</span>
                     </div>
                   </div>
-                  <div className="text-[10px] text-slate-500 mt-0.5">Room</div>
+                  <div className="text-[10px] text-orange-400/80 mt-0.5">Velocity</div>
                 </div>
               </div>
             ))}
