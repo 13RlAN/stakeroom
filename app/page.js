@@ -220,13 +220,14 @@ export default function Home() {
           </div>
         </div>
 
-        <div className="hidden md:grid grid-cols-12 gap-4 px-5 py-2 text-xs border-b border-slate-800 mb-2">
-          <div className="col-span-4"><SortHeader k="name" label="Node" /></div>
+        <div className="hidden lg:grid grid-cols-14 gap-2 px-5 py-2 text-xs border-b border-slate-800 mb-2">
+          <div className="col-span-3"><SortHeader k="name" label="Node" /></div>
           <div className="col-span-1 text-right"><SortHeader k="fee" label="Fee" align="right" /></div>
           <div className="col-span-2 text-right"><SortHeader k="currentOpen" label="Open now" align="right" /></div>
-          <div className="col-span-3"><SortHeader k="daysLeft" label="Upcoming" /></div>
+          <div className="col-span-2"><SortHeader k="nextAmount" label="Upcoming" /></div>
           <div className="col-span-2"><SortHeader k="progress" label="Duration" /></div>
-          <div className="col-span-2"><SortHeader k="rewardVelocity" label="Reward Velocity" /></div>
+          <div className="col-span-2 text-center"><SortHeader k="rewardVelocity" label="Reward Velocity" /></div>
+          <div className="col-span-2 text-center"><SortHeader k="heatScore" label="Opening Heat" /></div>
         </div>
 
         {loading ? (
@@ -236,7 +237,7 @@ export default function Home() {
             {readyNow.map((v) => (
               <div
                 key={v.nodeID}
-                className="bg-gradient-to-br from-slate-900/90 to-slate-950/90 border border-slate-700/60 rounded-2xl px-5 py-3.5 md:grid md:grid-cols-12 md:items-center gap-4 hover:border-amber-700/40 hover:shadow-lg hover:shadow-amber-900/20 transition"
+                className="bg-gradient-to-br from-slate-900/90 to-slate-950/90 border border-slate-700/60 rounded-2xl px-5 py-4 lg:grid lg:grid-cols-14 lg:items-center gap-3 hover:border-amber-700/40 hover:shadow-lg hover:shadow-amber-900/20 transition"
               >
                 <div className="md:col-span-4 min-w-0 flex items-center gap-3">
                   <div className="w-14 h-12 rounded-md bg-slate-800 border border-slate-600 flex items-center justify-center shrink-0 relative">
