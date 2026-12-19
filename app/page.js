@@ -220,14 +220,14 @@ export default function Home() {
           </div>
         </div>
 
-        <div className="grid grid-cols-14 gap-2 px-4 py-2 text-xs border-b border-slate-800 mb-2 min-w-[1100px]">
-          <div className="col-span-3"><SortHeader k="name" label="Node" /></div>
-          <div className="col-span-1 text-right"><SortHeader k="fee" label="Fee" align="right" /></div>
-          <div className="col-span-2 text-right"><SortHeader k="currentOpen" label="Open now" align="right" /></div>
-          <div className="col-span-2"><SortHeader k="nextAmount" label="Upcoming" /></div>
-          <div className="col-span-2"><SortHeader k="progress" label="Duration" /></div>
-          <div className="col-span-2 text-center"><SortHeader k="rewardVelocity" label="Reward Velocity" /></div>
-          <div className="col-span-2 text-center"><SortHeader k="heatScore" label="Opening Heat" /></div>
+        <div className="flex items-center gap-4 px-4 py-2 text-xs border-b border-slate-800 mb-2 overflow-x-auto">
+          <div className="w-48 shrink-0"><SortHeader k="name" label="Node" /></div>
+          <div className="w-16 text-right shrink-0"><SortHeader k="fee" label="Fee" align="right" /></div>
+          <div className="w-28 text-right shrink-0"><SortHeader k="currentOpen" label="Open now" align="right" /></div>
+          <div className="w-40 shrink-0"><SortHeader k="nextAmount" label="Upcoming" /></div>
+          <div className="w-24 shrink-0"><SortHeader k="progress" label="Duration" /></div>
+          <div className="w-28 text-center shrink-0"><SortHeader k="rewardVelocity" label="Reward Velocity" /></div>
+          <div className="w-28 text-center shrink-0"><SortHeader k="heatScore" label="Opening Heat" /></div>
         </div>
 
         {loading ? (
@@ -237,9 +237,9 @@ export default function Home() {
             {readyNow.map((v) => (
               <div
                 key={v.nodeID}
-                className="bg-gradient-to-br from-slate-900/90 to-slate-950/90 border border-slate-700/60 rounded-2xl px-5 py-4 lg:grid lg:grid-cols-14 lg:items-center gap-3 hover:border-amber-700/40 hover:shadow-lg hover:shadow-amber-900/20 transition"
+                className="bg-gradient-to-br from-slate-900/90 to-slate-950/90 border border-slate-700/60 rounded-2xl px-4 py-4 flex items-center gap-4 hover:border-amber-700/40 hover:shadow-lg hover:shadow-amber-900/20 transition overflow-x-auto"
               >
-                <div className="md:col-span-4 min-w-0 flex items-center gap-3">
+                <div className="min-w-0 flex items-center gap-3">
                   <div className="w-14 h-12 rounded-md bg-slate-800 border border-slate-600 flex items-center justify-center shrink-0 relative">
                     <svg className="w-8 h-7 text-slate-500" fill="currentColor" viewBox="0 0 24 24">
                       <path d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h7v2H8v2h8v-2h-2v-2h7c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 14H3V5h18v12z"/>
@@ -259,15 +259,15 @@ export default function Home() {
                     </div>
                   </div>
                 </div>
-                <div className="md:col-span-1 text-right text-sm">{v.fee.toFixed(2)}%</div>
-                <div className="md:col-span-2 text-right text-sm">
+                <div className="text-right text-sm">{v.fee.toFixed(2)}%</div>
+                <div className="text-right text-sm">
                   {v.currentOpen > 500 ? (
                     <span className="text-emerald-400 font-medium">{formatMetal(v.currentOpen)}</span>
                   ) : (
                     <span className="text-slate-500">0</span>
                   )}
                 </div>
-                <div className="md:col-span-3 text-sm">
+                <div className="text-sm">
                   {v.nextAmount > 0 ? (
                     <>
                       <div className="text-amber-300 font-medium">Upcoming this week {formatMetal(v.nextAmount)} METAL</div>
@@ -277,7 +277,7 @@ export default function Home() {
                     <div className="text-slate-500 text-xs">None this week</div>
                   )}
                 </div>
-                <div className="md:col-span-2 flex flex-col items-center">
+                <div className="flex flex-col items-center">
                   <div className="relative w-24 h-14">
                     <svg viewBox="0 0 36 20" className="w-full h-full">
                       <path d="M2 18 A16 16 0 0 1 34 18" fill="none" stroke="#1e293b" strokeWidth="3.5" strokeLinecap="round" />
@@ -303,7 +303,7 @@ export default function Home() {
                   </div>
                   <div className="text-[10px] text-orange-400/80">Opening Heat</div>
                 </div>
-                <div className="md:col-span-2 flex flex-col items-center">
+                <div className="flex flex-col items-center">
                   <div className="relative w-24 h-14">
                     <svg viewBox="0 0 36 20" className="w-full h-full">
                       <path d="M2 18 A16 16 0 0 1 34 18" fill="none" stroke="#1e293b" strokeWidth="3.5" strokeLinecap="round" />
@@ -341,7 +341,7 @@ export default function Home() {
                     key={v.nodeID}
                     className="bg-slate-900/50 border border-slate-800 rounded-2xl px-5 py-3.5 md:grid md:grid-cols-12 md:items-center gap-4 opacity-90"
                   >
-                    <div className="md:col-span-4 min-w-0 flex items-center gap-3">
+                    <div className="min-w-0 flex items-center gap-3">
                       <div className="w-12 h-10 rounded-md bg-slate-800 border border-slate-600 flex items-center justify-center shrink-0 relative">
                         <svg className="w-7 h-6 text-slate-500" fill="currentColor" viewBox="0 0 24 24">
                           <path d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h7v2H8v2h8v-2h-2v-2h7c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 14H3V5h18v12z"/>
@@ -357,11 +357,11 @@ export default function Home() {
                         </div>
                       </div>
                     </div>
-                    <div className="md:col-span-1 text-right text-sm text-slate-400">{v.fee.toFixed(2)}%</div>
-                    <div className="md:col-span-2 text-right text-sm text-slate-500">
+                    <div className="text-right text-sm text-slate-400">{v.fee.toFixed(2)}%</div>
+                    <div className="text-right text-sm text-slate-500">
                       {formatMetal(v.currentOpen)} now
                     </div>
-                    <div className="md:col-span-3 text-sm">
+                    <div className="text-sm">
                       <div className="text-amber-300 font-medium">Upcoming {formatMetal(v.nextAmount)} METAL</div>
                       <div className="text-xs text-slate-400">{formatTime(v.daysLeft)}</div>
                     </div>
