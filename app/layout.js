@@ -9,13 +9,13 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <body className="bg-slate-950 text-slate-100 min-h-screen">
-        <header className="border-b border-slate-800 px-6 py-4">
+        <header className="border-b border-amber-900/40 bg-gradient-to-b from-slate-950 to-slate-900/80 px-6 py-4">
           <div className="max-w-6xl mx-auto flex items-center justify-between">
-            <a href="/" className="text-xl font-semibold tracking-tight hover:text-amber-200">StakeRoom</a>
+            <a href="/" className="text-xl font-semibold tracking-tight text-amber-100 hover:text-amber-200">StakeRoom</a>
             <nav className="text-sm text-slate-400 flex gap-4">
-              <a href="/" className="hover:text-slate-200">Validators</a>
-              <a href="/dashboard" className="hover:text-slate-200">Dashboard</a>
-              <a href="/members" className="hover:text-slate-200">Members</a>
+              <a href="/" className="hover:text-amber-200">Validators</a>
+              <a href="/dashboard" className="hover:text-amber-200">Dashboard</a>
+              <a href="/members" className="hover:text-amber-200">Members</a>
             </nav>
           </div>
         </header>

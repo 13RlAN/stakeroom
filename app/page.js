@@ -141,8 +141,8 @@ export default function Home() {
       <div className="relative max-w-6xl mx-auto px-4">
         <div className="mb-6 flex items-start justify-between">
           <div>
-            <h2 className="text-3xl font-semibold tracking-tight">StakeRoom</h2>
-            <p className="text-slate-400 mt-1 text-sm">Exact capacity openings on Metal. Full nodes the wallet hides are visible here.</p>
+            <h2 className="text-3xl font-semibold tracking-tight text-amber-50">StakeRoom</h2>
+            <p className="text-slate-400 mt-1 text-sm">Shop room capacity. Exact amounts. Full nodes the wallet hides are visible here.</p>
           </div>
           <div className="text-right text-sm text-slate-400">
             <div>{readyNow.length + upcomingOnly.length} shown</div>
@@ -201,7 +201,7 @@ export default function Home() {
           <div className="col-span-1 text-right"><SortHeader k="fee" label="Fee" align="right" /></div>
           <div className="col-span-2 text-right"><SortHeader k="currentOpen" label="Open now" align="right" /></div>
           <div className="col-span-3"><SortHeader k="daysLeft" label="Upcoming" /></div>
-          <div className="col-span-2"><SortHeader k="progress" label="Progress" /></div>
+          <div className="col-span-2"><SortHeader k="progress" label="Room" /></div>
         </div>
 
         {loading ? (
@@ -211,13 +211,14 @@ export default function Home() {
             {readyNow.map((v) => (
               <div
                 key={v.nodeID}
-                className="bg-slate-900/80 border border-slate-700/80 rounded-2xl px-5 py-3.5 md:grid md:grid-cols-12 md:items-center gap-4 hover:border-slate-600 transition shadow-lg shadow-black/30"
+                className="bg-gradient-to-br from-slate-900/90 to-slate-950/90 border border-slate-700/60 rounded-2xl px-5 py-3.5 md:grid md:grid-cols-12 md:items-center gap-4 hover:border-amber-700/40 hover:shadow-lg hover:shadow-amber-900/20 transition"
               >
                 <div className="md:col-span-4 min-w-0 flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center shrink-0">
-                    <svg className="w-5 h-5 text-slate-500" fill="currentColor" viewBox="0 0 24 24">
-                      <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                  <div className="w-12 h-10 rounded-md bg-slate-800 border border-slate-600 flex items-center justify-center shrink-0 relative">
+                    <svg className="w-7 h-6 text-slate-500" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h7v2H8v2h8v-2h-2v-2h7c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 14H3V5h18v12z"/>
                     </svg>
+                    <div className="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-4 h-0.5 bg-slate-600 rounded"></div>
                   </div>
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
@@ -251,22 +252,38 @@ export default function Home() {
                     <div className="text-slate-500 text-xs">—</div>
                   )}
                 </div>
-                <div className="md:col-span-2">
-                  <div className="h-2 bg-slate-800 rounded-full overflow-hidden">
-                    <div
-                      className="h-full rounded-full"
-                      style={{
-                        width: `${Math.min(100, v.progress || 0)}%`,
-                        background: (v.progress || 0) > 75
-                          ? 'linear-gradient(90deg, #f59e0b, #ef4444)'
-                          : (v.progress || 0) > 40
-                          ? 'linear-gradient(90deg, #fbbf24, #f59e0b)'
-                          : 'linear-gradient(90deg, #34d399, #10b981)',
-                        boxShadow: 'inset 0 1px 1px rgba(255,255,255,0.2)'
-                      }}
-                    />
+                <div className="md:col-span-2 flex flex-col items-center">
+                  <div className="relative w-16 h-10">
+                    <svg viewBox="0 0 36 20" className="w-full h-full">
+                      <path
+                        d="M2 18 A16 16 0 0 1 34 18"
+                        fill="none"
+                        stroke="#1e293b"
+                        strokeWidth="3"
+                        strokeLinecap="round"
+                      />
+                      <path
+                        d="M2 18 A16 16 0 0 1 34 18"
+                        fill="none"
+                        stroke="url(#roomGrad)"
+                        strokeWidth="3"
+                        strokeLinecap="round"
+                        strokeDasharray={`${Math.min(100, ((3000000 - v.currentOpen) / 3000000) * 50)} 50`}
+                      />
+                      <defs>
+                        <linearGradient id="roomGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                          <stop offset="0%" stopColor="#f59e0b" />
+                          <stop offset="100%" stopColor="#10b981" />
+                        </linearGradient>
+                      </defs>
+                    </svg>
+                    <div className="absolute inset-0 flex items-end justify-center pb-0.5">
+                      <span className="text-xs font-medium text-slate-200">
+                        {Math.round(((3000000 - v.currentOpen) / 3000000) * 100)}%
+                      </span>
+                    </div>
                   </div>
-                  <div className="text-[10px] text-slate-500 mt-0.5 text-right">{(v.progress || 0).toFixed(0)}%</div>
+                  <div className="text-[10px] text-slate-500 mt-0.5">Room</div>
                 </div>
               </div>
             ))}
@@ -282,10 +299,11 @@ export default function Home() {
                     className="bg-slate-900/50 border border-slate-800 rounded-2xl px-5 py-3.5 md:grid md:grid-cols-12 md:items-center gap-4 opacity-90"
                   >
                     <div className="md:col-span-4 min-w-0 flex items-center gap-3">
-                      <div className="w-9 h-9 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center shrink-0">
-                        <svg className="w-5 h-5 text-slate-500" fill="currentColor" viewBox="0 0 24 24">
-                          <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                      <div className="w-12 h-10 rounded-md bg-slate-800 border border-slate-600 flex items-center justify-center shrink-0 relative">
+                        <svg className="w-7 h-6 text-slate-500" fill="currentColor" viewBox="0 0 24 24">
+                          <path d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h7v2H8v2h8v-2h-2v-2h7c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 14H3V5h18v12z"/>
                         </svg>
+                        <div className="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-4 h-0.5 bg-slate-600 rounded"></div>
                       </div>
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
