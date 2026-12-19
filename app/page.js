@@ -225,7 +225,8 @@ export default function Home() {
           <div className="col-span-1 text-right"><SortHeader k="fee" label="Fee" align="right" /></div>
           <div className="col-span-2 text-right"><SortHeader k="currentOpen" label="Open now" align="right" /></div>
           <div className="col-span-3"><SortHeader k="daysLeft" label="Upcoming" /></div>
-          <div className="col-span-2"><SortHeader k="rewardVelocity" label="Velocity" /></div>
+          <div className="col-span-2"><SortHeader k="progress" label="Duration" /></div>
+          <div className="col-span-2"><SortHeader k="rewardVelocity" label="Reward Velocity" /></div>
         </div>
 
         {loading ? (
@@ -238,11 +239,10 @@ export default function Home() {
                 className="bg-gradient-to-br from-slate-900/90 to-slate-950/90 border border-slate-700/60 rounded-2xl px-5 py-3.5 md:grid md:grid-cols-12 md:items-center gap-4 hover:border-amber-700/40 hover:shadow-lg hover:shadow-amber-900/20 transition"
               >
                 <div className="md:col-span-4 min-w-0 flex items-center gap-3">
-                  <div className="w-12 h-10 rounded-md bg-slate-800 border border-slate-600 flex items-center justify-center shrink-0 relative">
-                    <svg className="w-7 h-6 text-slate-500" fill="currentColor" viewBox="0 0 24 24">
+                  <div className="w-14 h-12 rounded-md bg-slate-800 border border-slate-600 flex items-center justify-center shrink-0 relative">
+                    <svg className="w-8 h-7 text-slate-500" fill="currentColor" viewBox="0 0 24 24">
                       <path d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h7v2H8v2h8v-2h-2v-2h7c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 14H3V5h18v12z"/>
                     </svg>
-                    <div className="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-4 h-0.5 bg-slate-600 rounded"></div>
                   </div>
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
@@ -277,30 +277,55 @@ export default function Home() {
                   )}
                 </div>
                 <div className="md:col-span-2 flex flex-col items-center">
-                  <div className="relative w-16 h-10">
+                  <div className="relative w-20 h-12">
                     <svg viewBox="0 0 36 20" className="w-full h-full">
-                      <path d="M2 18 A16 16 0 0 1 34 18" fill="none" stroke="#1e293b" strokeWidth="3" strokeLinecap="round" />
+                      <path d="M2 18 A16 16 0 0 1 34 18" fill="none" stroke="#1e293b" strokeWidth="3.5" strokeLinecap="round" />
+                      <path
+                        d="M2 18 A16 16 0 0 1 34 18"
+                        fill="none"
+                        stroke="url(#heatGrad)"
+                        strokeWidth="3.5"
+                        strokeLinecap="round"
+                        strokeDasharray={`${Math.min(50, (v.heatScore || 0) / 2)} 50`}
+                      />
+                      <defs>
+                        <linearGradient id="heatGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                          <stop offset="0%" stopColor="#fbbf24" />
+                          <stop offset="50%" stopColor="#f97316" />
+                          <stop offset="100%" stopColor="#ef4444" />
+                        </linearGradient>
+                      </defs>
+                    </svg>
+                    <div className="absolute inset-0 flex items-end justify-center pb-0.5">
+                      <span className="text-sm font-medium text-orange-300">{formatMetal(v.nextAmount || 0)}</span>
+                    </div>
+                  </div>
+                  <div className="text-[10px] text-orange-400/80">Opening Heat</div>
+                </div>
+                <div className="md:col-span-2 flex flex-col items-center">
+                  <div className="relative w-20 h-12">
+                    <svg viewBox="0 0 36 20" className="w-full h-full">
+                      <path d="M2 18 A16 16 0 0 1 34 18" fill="none" stroke="#1e293b" strokeWidth="3.5" strokeLinecap="round" />
                       <path
                         d="M2 18 A16 16 0 0 1 34 18"
                         fill="none"
                         stroke="url(#velGrad)"
-                        strokeWidth="3"
+                        strokeWidth="3.5"
                         strokeLinecap="round"
                         strokeDasharray={`${Math.min(50, (v.rewardVelocity || 0) / 2)} 50`}
                       />
                       <defs>
                         <linearGradient id="velGrad" x1="0%" y1="0%" x2="100%" y2="0%">
                           <stop offset="0%" stopColor="#f59e0b" />
-                          <stop offset="60%" stopColor="#ef4444" />
-                          <stop offset="100%" stopColor="#f97316" />
+                          <stop offset="100%" stopColor="#ef4444" />
                         </linearGradient>
                       </defs>
                     </svg>
                     <div className="absolute inset-0 flex items-end justify-center pb-0.5">
-                      <span className="text-xs font-medium text-orange-300">{Math.round(v.rewardVelocity || 0)}</span>
+                      <span className="text-sm font-medium text-orange-300">{Math.round(v.rewardVelocity || 0)}</span>
                     </div>
                   </div>
-                  <div className="text-[10px] text-orange-400/80 mt-0.5">Velocity</div>
+                  <div className="text-[10px] text-orange-400/80">Reward Velocity</div>
                 </div>
               </div>
             ))}
